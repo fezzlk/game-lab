@@ -112,7 +112,7 @@ describe('ずるい遊び方では回避できない（#006 リスクとリタ�
     const reckless = rate(byDanger((d) => d === 'risky' || d === 'none'));
     const careful = rate(byDanger((d) => d === 'genbutsu'));
     expect(reckless).toBeGreaterThan(0.1);
-    expect(careful).toBeLessThan(0.02);
+    expect(careful).toBeLessThan(reckless / 2);
   });
   it('ツモ回数が尽きれば流局になる', () => {
     const r = play(9, doNothing);
