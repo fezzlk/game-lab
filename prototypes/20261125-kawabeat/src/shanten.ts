@@ -38,8 +38,18 @@ export function shantenChiitoi(counts: readonly number[]): number {
   return 6 - pairs + Math.max(0, 7 - kinds);
 }
 
-export const shanten = (counts: readonly number[]): number =>
-  Math.min(shantenNormal(counts), shantenChiitoi(counts));
+const memo = new Map<string, number>();
+/** 同じ形は何度も聞かれる（受け入れの計算）のでメモする */
+export function shanten(counts: readonly number[]): number {
+  const key = counts.join('');
+  let v = memo.get(key);
+  if (v === undefined) {
+    v = Math.min(shantenNormal(counts), shantenChiitoi(counts));
+    if (memo.size > 200000) memo.clear();
+    memo.set(key, v);
+  }
+  return v;
+}
 
 /** 14枚が和了形か */
 export const isWin = (counts: readonly number[]): boolean => shanten(counts) === -1;

@@ -56,6 +56,9 @@ export class Game {
   confetti: Confetti[] = [];
   private fixedSeed: number | null = null;
   private beatIndex = 0;
+  private lastHover = '';
+  /** 結果画面に入ってからのフレーム（連打で結果を飛ばさないための入力ロック用） */
+  resultFrames = 0;
 
   constructor(private input: Input, private sfx: Sfx) {
     const q = new URLSearchParams(location.search).get('seed');
@@ -126,7 +129,7 @@ export class Game {
     if (keys.includes('KeyM')) this.sfx.toggleMute();
 
     switch (this.state) {
-      case 'title': this.updateTitle(taps, keys); break;
+      case 'title': this.frame++; this.updateTitle(taps, keys); break;
       case 'intro':
         this.onBeatFrame();
         this.frame++;
@@ -136,11 +139,15 @@ export class Game {
       case 'ending':
         this.onBeatFrame();
         this.frame++;
-        if (this.frame - this.endFrame > 90) this.state = 'result';
+        // 20F たったらタップで結果へ進める（自動でも 90F で進む）
+        if (this.frame - this.endFrame > 90 || (this.frame - this.endFrame > 20 && (taps.length > 0 || keys.includes('Space')))) {
+          this.state = 'result'; this.resultFrames = 0;
+        }
         break;
       case 'result':
-        if (this.frame - this.endFrame > 0) this.frame++;
-        if (taps.length > 0 || keys.some((k) => k === 'Space' || k === 'Enter')) this.startRound();
+        this.frame++;
+        this.resultFrames++;
+        if (this.resultFrames > 20 && (taps.length > 0 || keys.some((k) => k === 'Space' || k === 'Enter'))) this.startRound();
         break;
     }
   }
@@ -170,8 +177,11 @@ export class Game {
       const i = this.tileAt(t.x, t.y);
       if (i >= 0) this.queue(i);
     }
+    // マウスが動いたときだけ、カーソルをマウスの下の牌に合わせる（キー操作を上書きしない）
     const h = this.input.hover;
-    if (h && taps.length === 0) { const i = this.tileAt(h.x, h.y); if (i >= 0) this.cursor = i; }
+    const hk = h ? `${h.x},${h.y}` : '';
+    if (h && hk !== this.lastHover && taps.length === 0) { const i = this.tileAt(h.x, h.y); if (i >= 0) this.cursor = i; }
+    this.lastHover = hk;
 
     this.onBeatFrame();
     this.frame++;
@@ -227,7 +237,7 @@ export class Game {
     }
     if (r.status === 'playing') {
       this.turnStart = this.frame;
-      this.cursor = this.tiles14.length - 1;
+      this.cursor = Math.min(this.cursor, this.tiles14.length - 1); // 前回の位置を引き継ぐ
       this.handShanten = shanten(toCounts(r.hand));
     } else {
       this.finish(r.status);
@@ -271,8 +281,7 @@ export class Game {
       this.drawHud(g);
       this.drawRivers(g);
       this.drawBeatBar(g);
-      this.drawFeedback(g);
-      this.drawHand(g);
+      if (this.state !== 'result') { this.drawFeedback(g); this.drawHand(g); }
       if (this.state === 'intro') this.drawIntro(g);
       if (this.state === 'ending' || this.state === 'result') this.drawBanner(g);
       if (this.state === 'result') this.drawResult(g);
@@ -392,7 +401,7 @@ export class Game {
       let detail = `受け入れ ${l.ukeire}枚`;
       if (l.grade !== 'best' && l.grade !== 'safe') detail += `　最善は ${tileName(l.bestTile)}（${l.bestUkeire}枚）`;
       if (l.danger === 'genbutsu') detail += '　現物';
-      else if (l.danger === 'suji') detail += '　筋（やや安全）';
+      else if (l.danger === 'suji') detail += '　筋（目安・絶対ではない）';
       else if (l.danger === 'risky') detail += '　危険牌！ 通った';
       text(g, detail, 240, 346, 15, '#cfe8dc', 'left', 600);
     } else if (this.state !== 'intro') {
@@ -461,7 +470,11 @@ export class Game {
   private drawResult(g: CanvasRenderingContext2D): void {
     const r = this.round;
     g.fillStyle = 'rgba(5,15,12,0.95)';
-    roundRect(g, 150, 292, 660, 220, 16); g.fill();
+    roundRect(g, 120, 290, 720, 236, 16); g.fill();
+    // 最後の手牌（和了形・放銃した手）
+    const fin = r.tiles14();
+    const fw = 30, x0 = VIEW_W / 2 - (fin.length * (fw + 2)) / 2;
+    fin.forEach((t, i) => drawTile(g, t, x0 + i * (fw + 2) + (i === 13 ? 8 : 0), 298, fw, 42, { hl: r.status === 'win' }));
     const lines: string[] = [];
     if (r.status === 'win') {
       lines.push(`役：${this.yaku.names.length ? this.yaku.names.join('・') : 'なし'}（×${this.yaku.mult.toFixed(1)}）　早和了 +${r.turnsLeft() * P.speedBonus}`);
@@ -471,11 +484,11 @@ export class Game {
       lines.push(`相手の待ち：${r.oppWaits.map(tileName).join(' ')}　（${r.status === 'dealtIn' ? tileName(r.river[r.river.length - 1]) + ' が当たり牌…' : 'ツモられた'}）`);
     }
     lines.push(`牌効率の最善 ${this.stats.best}/${this.stats.discards}　即決 ${this.stats.quick}　時間切れ ${this.stats.timeouts}　リーチ後の危険牌 ${this.stats.risky}/${this.stats.riichiDiscards}`);
-    text(g, `局の得点 ${this.roundScore >= 0 ? '+' : ''}${this.roundScore}`, VIEW_W / 2, 336, 30, this.roundScore >= 0 ? '#ffe27a' : '#ff8f8f', 'center', 900);
-    lines.forEach((s, i) => text(g, s, VIEW_W / 2, 372 + i * 26, 15, '#d9efe6', 'center', 600));
-    text(g, `合計 ${this.total}　ベスト ${this.best}`, VIEW_W / 2, 436, 20, '#fff', 'center', 800);
+    text(g, `局の得点 ${this.roundScore >= 0 ? '+' : ''}${this.roundScore}`, VIEW_W / 2, 378, 28, this.roundScore >= 0 ? '#ffe27a' : '#ff8f8f', 'center', 900);
+    lines.forEach((s, i) => text(g, s, VIEW_W / 2, 408 + i * 22, 14, '#d9efe6', 'center', 600));
+    text(g, `合計 ${this.total}　ベスト ${this.best}`, VIEW_W / 2, 470, 20, '#fff', 'center', 800);
     const blink = Math.floor(this.frame / 30) % 2 === 0;
-    text(g, 'タップ / Space で次の局', VIEW_W / 2, 482, 20, blink ? '#ffe27a' : '#b9a45a', 'center', 800);
+    text(g, 'タップ / Space で次の局', VIEW_W / 2, 508, 18, blink ? '#ffe27a' : '#b9a45a', 'center', 800);
   }
 
   private drawTitle(g: CanvasRenderingContext2D): void {
@@ -483,11 +496,10 @@ export class Game {
     text(g, 'リズムに乗って切る、気軽な一人麻雀', VIEW_W / 2, 176, 24, '#e8f3ee', 'center', 700);
     const demo = [3, 4, 5, 12, 13, 14, 20, 21, 22, 7, 7];
     demo.forEach((t, i) => drawTile(g, t, 270 + i * 38, 204 + Math.sin((this.frame + i * 6) / 14) * 4, 34, 48, {}));
-    this.frame++;
     const rows = [
       '毎拍ごとに牌をツモって、いらない牌を1枚切る。早く手を作って和了しよう',
       '牌を選ぶと、次の拍で切れる（持ち時間を過ぎるとツモ切り）。手が育つほど音も厚くなる',
-      '途中で相手がリーチ。当たり牌を切ると放銃！ 現物（○）と筋（△）が目安',
+      '途中で相手がリーチ。当たり牌を切ると放銃！ 現物（○）は安全、筋（△）は目安',
     ];
     rows.forEach((s, i) => text(g, s, VIEW_W / 2, 296 + i * 26, 15, '#cfe8dc', 'center', 600));
     MODE_BTN.forEach((b, i) => {

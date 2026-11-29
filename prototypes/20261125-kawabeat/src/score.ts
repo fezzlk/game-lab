@@ -38,12 +38,12 @@ export interface RoundSummary {
   tenpai: boolean;
 }
 
-/** 局の得点。放銃・相手のツモは練習点も失う（リスクが大きい） */
+/** 局の得点。放銃だけが練習点も失う（自分の選択ミスなので。相手のツモは運なので練習点を残す） */
 export function scoreRound(s: RoundSummary): number {
   switch (s.status) {
     case 'win': return Math.round(P.winBase * s.yakuMult) + s.turnsLeft * P.speedBonus + s.practice;
     case 'draw': return P.survivePoints + (s.tenpai ? P.tenpaiPoints : 0) + s.practice;
-    case 'oppTsumo': return -P.oppTsumoPenalty;
+    case 'oppTsumo': return s.practice - P.oppTsumoPenalty; // 運の局なので、積んだ練習点は残す
     case 'dealtIn': return -P.dealInPenalty;
   }
 }

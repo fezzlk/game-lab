@@ -35,13 +35,13 @@ export const P = {
   /** 【早和了ボーナス】残りツモ1回あたり */
   speedBonus: 60,
   /** 【最善の打牌】牌効率が最善（シャンテンも受け入れも最大）のとき */
-  bestPoints: 100,
+  bestPoints: 30,
   /** 【まずまずの打牌】シャンテンは最善で受け入れが最善の75%以上 */
-  goodPoints: 50,
+  goodPoints: 15,
   /** 【ベタオリ】リーチ中に現物を切った（効率より安全を選んだ） */
-  safePoints: 70,
+  safePoints: 40,
   /** 【即決ボーナス】この拍数以内に決めた（#025 テンポ） */
-  quickPoints: 30,
+  quickPoints: 10,
   /** 【即決とみなす拍数】 */
   quickBeats: 2,
   /** 【コンボ1つあたりの倍率】 */
@@ -53,7 +53,7 @@ export const P = {
   /** 【流局で生き残り】 */
   survivePoints: 300,
   /** 【放銃の失点】 */
-  dealInPenalty: 500,
+  dealInPenalty: 800,
   /** 【相手のツモ和了の失点】 */
   oppTsumoPenalty: 300,
 

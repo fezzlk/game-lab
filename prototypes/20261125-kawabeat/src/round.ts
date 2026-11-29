@@ -103,7 +103,9 @@ export class Round {
     if (this.oppRiver.includes(t)) return 'genbutsu';
     const n = numOf(t), s = suitOf(t) * 9;
     const has = (m: number): boolean => m >= 1 && m <= 9 && this.oppRiver.includes(s + m - 1);
-    return has(n - 3) || has(n + 3) ? 'suji' : 'risky';
+    // 筋：1〜3 は +3 側、7〜9 は -3 側が河にあれば。4〜6 は両側が河にあるときだけ（片側だけでは中の形が残る）
+    const suji = n <= 3 ? has(n + 3) : n >= 7 ? has(n - 3) : has(n - 3) && has(n + 3);
+    return suji ? 'suji' : 'risky';
   }
 
   /** 引く牌が残っていれば引く。和了形ならツモ和了、尽きていれば流局 */

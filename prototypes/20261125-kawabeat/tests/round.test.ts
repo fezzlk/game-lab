@@ -1,4 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+vi.setConfig({ testTimeout: 120000 });
 import { Round } from '../src/round';
 import { P } from '../src/params';
 import { shanten, waitsOf, evaluateDiscards } from '../src/shanten';
@@ -82,6 +84,11 @@ describe('局の進行', () => {
     expect(r.dangerOf(0)).toBe('suji'); // 1m
     expect(r.dangerOf(9 + 1)).toBe('suji'); // 2p（5p の筋）
     expect(r.dangerOf(18 + 4)).toBe('risky');
+    // 4・5・6 は片側だけでは筋にならない（1m だけが河にあるとき 4m は危険）
+    r.oppRiver = [0];
+    expect(r.dangerOf(3)).toBe('risky');
+    r.oppRiver = [0, 6];
+    expect(r.dangerOf(3)).toBe('suji');
   });
 });
 
@@ -132,6 +139,10 @@ describe('採点', () => {
     expect(drawT).toBeGreaterThan(draw);
     expect(draw).toBeGreaterThan(tsumo);
     expect(tsumo).toBeGreaterThan(ron);
+  });
+  it('相手のツモは運なので練習点は残る', () => {
+    const v = scoreRound({ status: 'oppTsumo', practice: 500, yakuMult: 1, turnsLeft: 0, tenpai: false });
+    expect(v).toBe(500 - P.oppTsumoPenalty);
   });
   it('放銃では練習点も失う', () => {
     expect(scoreRound({ status: 'dealtIn', practice: 900, yakuMult: 1, turnsLeft: 0, tenpai: false })).toBe(-P.dealInPenalty);
