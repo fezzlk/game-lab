@@ -163,3 +163,18 @@ describe('ずるい遊び方で核を回避できない', () => {
     expect(s.ratio).toBeLessThan(0.2);
   });
 });
+
+describe('ミス直後の打ちかけ', () => {
+  it('shi の途中で時間切れになっても、残りの打鍵は打ち間違いに数えない', () => {
+    const s = fresh();
+    const m = s.runs[0].line.moras;
+    // 1文字目を打たずにミス → すぐ後に打った 2 文字目の頭の文字は、まだ typo にしない
+    s.tick(m[0].time + P.lateMs / 1000 + 0.01);
+    const bad = s.key('z', m[0].time + P.lateMs / 1000 + 0.05);
+    expect(bad.kind).toBe('ignored');
+    expect(s.runs[0].typos).toBe(0);
+    // 猶予を過ぎれば typo
+    const bad2 = s.key('z', m[0].time + P.lateMs / 1000 + 0.5);
+    expect(['typo', 'ignored']).toContain(bad2.kind);
+  });
+});

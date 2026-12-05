@@ -13,7 +13,7 @@ interface Spark { x: number; y: number; vx: number; vy: number; f0: number; colo
 interface LineResult { line: number; rank: Rank; ratio: number; score: number; perfects: number; t: number }
 
 const FONT = '"Hiragino Sans","Noto Sans JP","Yu Gothic","WenQuanYi Zen Hei",system-ui,sans-serif';
-const MORA_W = 64;
+const MORA_W = 72;
 const WORD_GAP = 22;
 const LY = 215; // 歌詞の高さ
 const RY = 292; // ローマ字の高さ
@@ -41,6 +41,7 @@ export class Game {
   finishedAt: number | null = null;
 
   private base = 0;
+  private fromBeat = 0;
   private startAt = 0;
   private manualFrames = 0;
   private buttons: Button[] = [];
@@ -76,7 +77,8 @@ export class Game {
     this.sparks = [];
     this.layoutCache.clear();
     // 練習は直前の 1 小節（カウントイン）から。最初の文字がすぐ来る（リトライは迅速に #116）
-    const fromBeat = mode === 'full' ? 0 : Math.max(0, this.lines[line].startBeat - 4);
+    const fromBeat = mode === 'full' ? 0 : Math.max(0, this.lines[line].startBeat - 3);
+    this.fromBeat = fromBeat;
     const toBeat = mode === 'full' ? songEndBeat() : this.lines[line].endBeat + 2;
     this.base = (fromBeat * 60) / P.bpm;
     this.manualFrames = 0;
@@ -113,7 +115,7 @@ export class Game {
         this.session.key(ev.letter, te);
       } else if (ev.kind === 'tap') {
         const hit = this.buttons.find((b) => inside(b, ev.x, ev.y));
-        if (hit) { hit.action(); return; }
+        if (hit) { hit.action(); if (this.scene !== 'play') return; continue; }
         const pad = this.padRects.find((r) => inside(r, ev.x, ev.y));
         if (pad) { this.padFlash.set(pad.kana, this.frame); this.session.kana(pad.kana, te); }
       } else if (ev.code === 'Escape') {
@@ -121,6 +123,7 @@ export class Game {
         return;
       }
     }
+    if (this.scene !== 'play') return;
     this.session.tick(t);
     this.handleEvents();
     if (this.session.finished) {
@@ -130,7 +133,7 @@ export class Game {
     }
     // 粒子
     this.sparks = this.sparks.filter((s) => this.frame - s.f0 < 40);
-    this.pops = this.pops.filter((p) => this.frame - p.f0 < 32);
+    this.pops = this.pops.filter((p) => this.frame - p.f0 < 20);
     if (this.shake > 0) this.shake--;
   }
 
@@ -155,7 +158,8 @@ export class Game {
   private showJudge(x: number, j: Judged, deg: number): void {
     this.sfx.sing(deg, j.verdict);
     const extra = j.diffMs === null || j.verdict === 'perfect' ? '' : ` ${j.diffMs > 0 ? '+' : ''}${Math.round(j.diffMs)}`;
-    this.pops.push({ x, y: LY - 56, text: VERDICT_TEXT[j.verdict] + extra, color: VERDICT_COLOR[j.verdict], f0: this.frame, size: j.verdict === 'perfect' ? 26 : 20 });
+    this.pops.length = 0;
+    this.pops.push({ x, y: LY - 62, text: VERDICT_TEXT[j.verdict] + extra, color: VERDICT_COLOR[j.verdict], f0: this.frame, size: j.verdict === 'perfect' ? 26 : 20 });
     if (j.verdict === 'perfect') {
       for (let i = 0; i < 10; i++) {
         const a = (Math.PI * 2 * i) / 10 + this.frame;
@@ -174,14 +178,14 @@ export class Game {
     for (const ev of events) {
       if (ev.kind === 'tap') {
         const hit = this.buttons.find((b) => inside(b, ev.x, ev.y));
-        if (hit) hit.action();
+        if (hit && (this.scene === 'title' || this.frame - this.resultFrame > 12)) hit.action();
         continue;
       }
       const key = ev.kind === 'letter' ? ev.letter : ev.code;
       if (key === 'm') { this.sfx.unlock(); this.sfx.toggleMute(); continue; }
       if (key === 'g') { this.sfx.toggleGuide(); continue; }
       const digit = /^Digit([1-9])$/.exec(key)?.[1];
-      if (digit && Number(digit) <= SONG.lines.length) { this.startPlay('practice', Number(digit) - 1); return; }
+      if (digit && Number(digit) <= SONG.lines.length && (this.scene === 'title' || this.frame - this.resultFrame > 12)) { this.startPlay('practice', Number(digit) - 1); return; }
       if (this.scene === 'title') {
         if (key === 'Space' || key === 'Enter') { this.startPlay('full'); return; }
       } else if (this.frame - this.resultFrame > 12) {
@@ -325,14 +329,14 @@ export class Game {
     } else if (cur) {
       // 曲の頭のカウントイン：曲名と、拍の数え
       this.text(g, SONG.title, 480, 180, 54, '#fff');
-      const beat = Math.floor((t * P.bpm) / 60);
-      this.text(g, t < 0 ? '' : String(Math.min(4, beat + 1)), 480, 250, 60, '#ffd84a');
+      const beat = Math.floor((t * P.bpm) / 60) - this.fromBeat;
+      this.text(g, beat < 0 ? '' : String(Math.min(4, beat + 1)), 480, 250, 60, '#ffd84a');
       this.drawPreview(g, cur.line);
     }
 
     // 浮かぶ文字と粒子
     for (const p of this.pops) {
-      const a = 1 - (this.frame - p.f0) / 32;
+      const a = 1 - (this.frame - p.f0) / 20;
       g.globalAlpha = Math.max(0, a);
       this.text(g, p.text, p.x, p.y - (this.frame - p.f0) * 0.4, p.size, p.color);
     }
@@ -341,7 +345,7 @@ export class Game {
       const age = this.frame - sp.f0;
       g.globalAlpha = 1 - age / 40;
       g.fillStyle = sp.color;
-      g.fillRect(sp.x + sp.vx * age, sp.y + sp.vy * age + age * age * 0.04, 4, 4);
+      g.fillRect(sp.x + sp.vx * age, sp.y + sp.vy * age + age * age * 0.04, 6, 6);
     }
     g.globalAlpha = 1;
 
@@ -364,10 +368,10 @@ export class Game {
   private drawMult(g: CanvasRenderingContext2D, run: LineRun, live: boolean): void {
     const x = 840, y = 120;
     const broken = run.broken;
-    g.fillStyle = broken ? 'rgba(120,125,160,0.35)' : 'rgba(255,216,74,0.18)';
+    g.fillStyle = broken ? 'rgba(120,125,160,0.35)' : 'rgba(255,216,74,0.28)';
     roundRect(g, x - 90, y - 34, 180, 68, 12);
     g.fill();
-    this.text(g, `×${run.mult}`, x - 20, y - 4, 44, broken ? '#9aa3c7' : '#ffd84a');
+    this.text(g, `×${run.mult}`, x, y - 10, 40, broken ? '#9aa3c7' : '#ffd84a');
     this.text(g, broken ? 'この行は ×1 固定' : live ? `ぴったり ${run.streak} 連続` : '', x, y + 24, 13, broken ? '#c8c8dc' : '#fff1b0', 'center', 500);
     this.text(g, `${run.line.index + 1}/${SONG.lines.length} 行目`, 90, 120, 18, '#c8d0ff', 'left');
     if (this.mode === 'practice') this.text(g, '練習', 90, 148, 16, '#ff9fd0', 'left');
@@ -387,12 +391,12 @@ export class Game {
         g.beginPath(); g.arc(x, LY, 32, 0, Math.PI * 2); g.stroke();
         // 縮む輪（先の 2 文字ぶんまで）
         const dt = m.time - t;
-        if (i - run.idx <= 2 && dt < P.approachSec && dt > -P.lateMs / 1000) {
+        if (i - run.idx <= 1 && dt < P.approachSec && dt > -P.lateMs / 1000) {
           const k = Math.max(0, dt) / P.approachSec;
           const near = Math.abs(dt) <= P.perfectMs / 1000;
           g.strokeStyle = near ? '#ffd84a' : `rgba(255,255,255,${0.9 - 0.4 * k})`;
           g.lineWidth = near ? 6 : 4;
-          g.beginPath(); g.arc(x, LY, 32 + 44 * k, 0, Math.PI * 2); g.stroke();
+          g.beginPath(); g.arc(x, LY, 32 + 24 * k, 0, Math.PI * 2); g.stroke();
         }
       }
       // かな
@@ -435,6 +439,8 @@ export class Game {
     const cols = 10, w = 84, h = 34, gap = 5;
     const x0 = (VIEW_W - (cols * w + (cols - 1) * gap)) / 2;
     const y0 = 372;
+    const cr = this.session.current;
+    const target = cr && !cr.done ? cr.line.moras[cr.idx].kana : '';
     kana.forEach((k, i) => {
       const x = x0 + (i % cols) * (w + gap);
       const y = y0 + Math.floor(i / cols) * (h + gap);
@@ -442,6 +448,7 @@ export class Game {
       g.fillStyle = flash ? '#ffd84a' : 'rgba(255,255,255,0.16)';
       roundRect(g, x, y, w, h, 8);
       g.fill();
+      if (k === target) { g.strokeStyle = '#ffd84a'; g.lineWidth = 3; roundRect(g, x, y, w, h, 8); g.stroke(); }
       this.text(g, k, x + w / 2, y + h / 2 + 1, 22, flash ? '#2a1a5c' : '#fff');
       this.padRects.push({ kana: k, x, y, w, h });
     });

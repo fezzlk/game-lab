@@ -55,3 +55,10 @@ requestAnimationFrame(loop);
 
 // テスト・デバッグ用（自動操縦スクリプトから 1 フレームずつ進められる）
 Object.assign(window, { game, __step: () => game.update() });
+
+// タブが隠れたら音の時計ごと止める（曲の途中で電話が来ても全部ミスにならない）
+document.addEventListener('visibilitychange', () => {
+  const ctx = sfx.ctx;
+  if (!ctx) return;
+  if (document.hidden) void ctx.suspend(); else void ctx.resume();
+});

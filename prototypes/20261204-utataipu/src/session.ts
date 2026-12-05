@@ -61,6 +61,8 @@ export class LineRun {
   typos = 0;
   perfects = 0;
   results: (Judged | null)[];
+  /** ミス直後のこの時刻まで、残りの打鍵は打ち間違いに数えない（途中まで打っていた文字の残り） */
+  private graceT = -Infinity;
   readonly maxScore: number;
 
   constructor(readonly line: Line) {
@@ -93,7 +95,7 @@ export class LineRun {
     if (t < m.time - P.earlyMs / 1000) return { kind: 'ignored' };
     const next = this.buffer + letter;
     const cands = m.romaji.filter((r) => r.startsWith(next));
-    if (cands.length === 0) return this.typo();
+    if (cands.length === 0) return t < this.graceT ? { kind: 'ignored' } : this.typo();
     this.buffer = next;
     if (m.romaji.includes(next)) return { kind: 'judged', judged: this.complete(t) };
     return { kind: 'progress' };
@@ -104,7 +106,7 @@ export class LineRun {
     if (this.done) return { kind: 'ignored' };
     const m = this.line.moras[this.idx];
     if (t < m.time - P.earlyMs / 1000) return { kind: 'ignored' };
-    if (kana !== m.kana) return this.typo();
+    if (kana !== m.kana) return t < this.graceT ? { kind: 'ignored' } : this.typo();
     return { kind: 'judged', judged: this.complete(t) };
   }
 
@@ -131,6 +133,7 @@ export class LineRun {
       this.streak = 0;
       this.broken = true;
     }
+    if (verdict === 'miss') this.graceT = this.line.moras[this.idx].time + P.lateMs / 1000 + 0.2;
     const judged: Judged = { index: this.idx, verdict, diffMs, points };
     this.results[this.idx] = judged;
     this.score += points;
