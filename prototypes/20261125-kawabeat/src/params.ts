@@ -19,21 +19,23 @@ export const P = {
   /** 【相手のリーチ最遅】 */
   riichiTurnMax: 12,
   /** 【相手の待ちの最大枚数】山に残っている当たり牌がこれより多い局は作り直す（相手が強すぎないように） */
-  oppWaitMaxCopies: 5,
+  oppWaitMaxCopies: 4,
   /** 【配牌の最低シャンテン】これ未満の配牌は配り直す（何もしないで和了できないように） */
   minDealShanten: 2,
+  /** 【配牌の最高シャンテン】これより悪い配牌は配り直す（字牌が入ってばらばらな配牌が増えたため） */
+  maxDealShanten: 3,
 
-  // --- 採点 ---
-  /** 【和了の基本点】 */
-  winBase: 1000,
-  /** 【断幺九の加算倍率】 */
-  tanyaoBonus: 0.5,
-  /** 【七対子の加算倍率】 */
-  chiitoiBonus: 1,
-  /** 【清一色の加算倍率】 */
-  chinitsuBonus: 2,
-  /** 【早和了ボーナス】残りツモ1回あたり */
-  speedBonus: 60,
+  // --- 点数（実際の麻雀の点数。自分は子。TsumoAI の計算に合わせる） ---
+  /** 【赤ドラ】1で各色の5を1枚ずつ赤5にする */
+  redFives: 1,
+  /** 【最初の持ち点】 */
+  startPoints: 25000,
+  /** 【リーチ棒】リーチで出す点数（和了すると戻る） */
+  riichiCost: 1000,
+  /** 【ノーテン罰符】流局でノーテンのとき払う点数（相手はいつも聴牌） */
+  notenPenalty: 1000,
+
+  // --- 練習点（牌効率の練習。点棒とは別に積む） ---
   /** 【最善の打牌】牌効率が最善（シャンテンも受け入れも最大）のとき */
   bestPoints: 30,
   /** 【まずまずの打牌】シャンテンは最善で受け入れが最善の75%以上 */
@@ -48,14 +50,6 @@ export const P = {
   comboStep: 0.1,
   /** 【コンボ倍率の上限】 */
   comboMax: 2,
-  /** 【流局で聴牌】 */
-  tenpaiPoints: 300,
-  /** 【流局で生き残り】 */
-  survivePoints: 300,
-  /** 【放銃の失点】 */
-  dealInPenalty: 800,
-  /** 【相手のツモ和了の失点】 */
-  oppTsumoPenalty: 300,
 
   // --- 補助 ---
   /** 【安全牌のヒント】1で、リーチ中に現物（○）と筋（△）を手牌に表示する */
@@ -72,10 +66,13 @@ export const PARAM_RANGE: Partial<Record<ParamKey, [number, number, number]>> = 
   introBeats: [0, 8, 1],
   maxTurns: [8, 24, 1],
   oppWaitMaxCopies: [1, 12, 1],
+  maxDealShanten: [2, 6, 1],
   riichiTurnMin: [2, 12, 1],
   riichiTurnMax: [2, 14, 1],
-  winBase: [100, 5000, 100],
-  speedBonus: [0, 200, 5],
+  redFives: [0, 1, 1],
+  startPoints: [1000, 50000, 1000],
+  riichiCost: [0, 3000, 100],
+  notenPenalty: [0, 3000, 100],
   bestPoints: [0, 300, 10],
   goodPoints: [0, 300, 10],
   safePoints: [0, 300, 10],
@@ -83,10 +80,6 @@ export const PARAM_RANGE: Partial<Record<ParamKey, [number, number, number]>> = 
   quickBeats: [1, 8, 1],
   comboStep: [0, 0.5, 0.01],
   comboMax: [0, 5, 0.1],
-  tenpaiPoints: [0, 1000, 50],
-  survivePoints: [0, 1000, 50],
-  dealInPenalty: [0, 3000, 50],
-  oppTsumoPenalty: [0, 3000, 50],
   safeHint: [0, 1, 1],
   volume: [0, 1, 0.05],
 };

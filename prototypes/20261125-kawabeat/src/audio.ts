@@ -1,5 +1,5 @@
 import { P } from './params';
-import { SUIT_CHAR, numOf, suitOf } from './tiles';
+import { numOf, suitOf } from './tiles';
 
 /** 曲の層。手牌が育つほど音が厚くなる（桜井氏 #025 テンポ、#032 効果音は重要度で） */
 export interface Layers { bass: boolean; pad: boolean; lead: boolean; tension: boolean }
@@ -69,11 +69,13 @@ export class Sfx {
     src.start(t); src.stop(t + dur + 0.05);
   }
 
-  /** 牌を切る音：パチッという打牌音と、牌の数字・種類で決まる音（萬＝低いドラム的、筒＝中、索＝高い） */
+  /** 牌を切る音：パチッという打牌音と、牌の数字・種類で決まる音（萬＝低いドラム的、筒＝中、索＝高い、字牌＝中くらい）。tile は種類 */
   discard(tile: number, grade: string): void {
-    const n = numOf(tile) - 1, s = suitOf(tile);
+    // 字牌は東南西北白發中の順に、中くらいの高さ
+    const honor = tile >= 27;
+    const n = honor ? tile - 27 : numOf(tile) - 1, s = honor ? 1 : suitOf(tile);
     const deg = PENTA[n % 5] + 12 * Math.floor(n / 5);
-    const base = [48, 60, 72][s] + deg;
+    const base = (honor ? 64 : [48, 60, 72][s]) + deg;
     const type: OscillatorType = s === 0 ? 'square' : s === 1 ? 'triangle' : 'sine';
     this.burst(0, 0.05, 2400, 1.2, 0.5);
     this.tone(midi(base), 0, s === 0 ? 0.18 : 0.28, type, grade === 'best' ? 0.3 : 0.2);
@@ -139,4 +141,3 @@ export class Sfx {
   }
 }
 
-export const tileLabel = (t: number): string => `${numOf(t)}${SUIT_CHAR[suitOf(t)]}`;
