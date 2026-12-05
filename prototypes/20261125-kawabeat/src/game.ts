@@ -1,8 +1,9 @@
 import { P, VIEW_W, VIEW_H } from './params';
 import { Round, type DiscardResult, type Grade, type Status } from './round';
-import { discardPoints, keepsCombo, scoreRound, yakuOf, type Yaku } from './score';
-import { SUIT_KANJI, numOf, suitOf, tileName, toCounts } from './tiles';
-import { shanten } from './shanten';
+import { discardPoints, keepsCombo, pointsDelta } from './score';
+import { HONOR_KANJI, SUIT_KANJI, isRedId, numOf, suitOf, tileName, toCounts, typeOf, typesOf } from './tiles';
+import { scoreText } from './yaku';
+import { evaluateDiscards, shanten } from './shanten';
 import type { Input } from './input';
 import type { Sfx, Layers } from './audio';
 
@@ -10,6 +11,9 @@ export type State = 'title' | 'intro' | 'play' | 'ending' | 'result';
 
 const FONT = 'system-ui, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif';
 const SUIT_COLOR = ['#c0392b', '#1f6fb5', '#1e8449'];
+/** 字牌の色：東南西北＝黒、白＝枠だけ、發＝緑、中＝赤 */
+const HONOR_COLOR = ['#222', '#222', '#222', '#222', '#3a6fb0', '#1e8449', '#c0392b'];
+const RED_FIVE = '#e0301e';
 
 // --- レイアウト（論理解像度 960×540） ---
 const TILE_W = 56, TILE_H = 78, TILE_STEP = 58;
@@ -17,6 +21,8 @@ const HAND_X = 48, HAND_Y = 400, DRAWN_X = HAND_X + 13 * TILE_STEP + 24;
 const RIVER_W = 28, RIVER_H = 38, RIVER_COLS = 14;
 const BAR_X = 64, BAR_W = 832, BAR_Y = 246;
 const handX = (i: number): number => (i < 13 ? HAND_X + i * TILE_STEP : DRAWN_X);
+/** リーチボタン（聴牌のときだけ出す） */
+const RIICHI_BTN = { x: 812, y: 300, w: 124, h: 52 };
 
 interface Popup { x: number; y: number; text: string; color: string; age: number }
 interface Confetti { x: number; y: number; vx: number; vy: number; c: string; r: number; a: number }
@@ -41,12 +47,19 @@ export class Game {
   last: DiscardResult | null = null;
   lastFrame = -999;
   combo = 0;
+  /** 局の練習点（牌効率の練習。点棒とは別） */
   practice = 0;
-  total = 0;
-  best = 0;
+  /** 練習点の合計 */
+  practiceTotal = 0;
+  /** 持ち点（実際の点棒） */
+  points = P.startPoints;
+  /** 持ち点の最高 */
+  best = P.startPoints;
   roundNo = 0;
+  /** 局の点棒の収支 */
   roundScore = 0;
-  yaku: Yaku = { names: [], mult: 1 };
+  /** リーチボタンを押して、リーチする打牌を選んでいるところ */
+  riichiArmed = false;
   stats = { discards: 0, best: 0, quick: 0, risky: 0, timeouts: 0, riichiDiscards: 0 };
   handShanten = 8;
   endFrame = 0;
@@ -63,7 +76,7 @@ export class Game {
   constructor(private input: Input, private sfx: Sfx) {
     const q = new URLSearchParams(location.search).get('seed');
     if (q !== null) this.fixedSeed = Number(q) || 1;
-    try { this.best = Number(localStorage.getItem('kawabeat.best') ?? '0') || 0; } catch { /* 無視 */ }
+    try { this.best = Number(localStorage.getItem('kawabeat.bestPoints') ?? '0') || P.startPoints; } catch { /* 無視 */ }
   }
 
   /** 1拍のフレーム数 */
@@ -90,7 +103,8 @@ export class Game {
     this.stats = { discards: 0, best: 0, quick: 0, risky: 0, timeouts: 0, riichiDiscards: 0 };
     this.popups = [];
     this.confetti = [];
-    this.handShanten = shanten(toCounts(this.round.hand));
+    this.handShanten = shanten(toCounts(typesOf(this.round.hand)));
+    this.riichiArmed = false;
     this.sfx.start();
     this.state = P.introBeats > 0 ? 'intro' : 'play';
     this.turnStart = P.introBeats * this.fpb;
@@ -98,11 +112,25 @@ export class Game {
 
   /** 次の拍で切る牌を決める（拍が来るまでは何度でも変えられる） */
   queue(index: number): void {
-    if (this.state !== 'play') return;
+    if (this.state !== 'play' || this.round.myRiichi) return; // リーチ後は自動でツモ切り
     const n = this.tiles14.length;
     if (index < 0 || index >= n) return;
+    if (this.riichiArmed && !this.round.riichiOptions().includes(index)) return; // 聴牌が崩れる牌ではリーチできない
     this.cursor = index;
     this.queued = index;
+  }
+
+  /** 牌効率の最善の打牌の位置（14枚中）。自動操作での確認用（`?autotest`） */
+  bestDiscardIndex(): number {
+    const t = this.round.types14();
+    return t.indexOf(evaluateDiscards(t, this.round.unseen())[0].tile);
+  }
+
+  /** リーチボタン：押すとリーチする打牌を選ぶ状態になる（もう一度押すと取り消し） */
+  toggleRiichi(): void {
+    if (this.state !== 'play' || this.round.riichiOptions().length === 0) return;
+    this.riichiArmed = !this.riichiArmed;
+    if (this.riichiArmed && this.queued !== null && !this.round.riichiOptions().includes(this.queued)) this.queued = null;
   }
 
   private layers(): Layers {
@@ -171,9 +199,11 @@ export class Game {
       if (k === 'ArrowLeft') this.cursor = (this.cursor + n - 1) % n;
       else if (k === 'ArrowRight') this.cursor = (this.cursor + 1) % n;
       else if (k === 'Space' || k === 'Enter' || k === 'ArrowDown' || k === 'KeyZ') this.queue(this.cursor);
-      else if (k === 'ArrowUp' || k === 'Escape') this.queued = null;
+      else if (k === 'ArrowUp' || k === 'Escape') { this.queued = null; this.riichiArmed = false; }
+      else if (k === 'KeyR') this.toggleRiichi();
     }
     for (const t of taps) {
+      if (inRect(t, RIICHI_BTN) && this.round.riichiOptions().length > 0) { this.toggleRiichi(); continue; }
       const i = this.tileAt(t.x, t.y);
       if (i >= 0) this.queue(i);
     }
@@ -188,7 +218,8 @@ export class Game {
     const since = this.sinceTurn;
     if (since > 0 && since % this.fpb === 0) {
       const k = since / this.fpb;
-      if (this.queued !== null) this.discardNow(this.queued, false, k);
+      if (this.round.myRiichi) this.discardNow(n - 1, true, k, true); // リーチ後：次の拍でツモ切り
+      else if (this.queued !== null) this.discardNow(this.queued, false, k);
       else if (k >= P.beatsPerTurn) this.discardNow(n - 1, true, k);
     }
   }
@@ -204,31 +235,39 @@ export class Game {
     return -1;
   }
 
-  private discardNow(index: number, auto: boolean, k: number): void {
+  private discardNow(index: number, auto: boolean, k: number, riichiTsumogiri = false): void {
     const r = this.round;
     const wasRiichi = r.riichi;
-    const tile = this.tiles14[index];
-    const res = r.discard(index, auto);
+    const tile = typeOf(this.tiles14[index]);
+    const declare = !auto && this.riichiArmed && r.riichiOptions().includes(index);
+    const res = r.discard(index, auto, declare);
+    this.riichiArmed = false;
+    if (declare) {
+      this.popups.push({ x: 700, y: 280, text: 'リーチ！', color: '#ff8f8f', age: 0 });
+      this.sfx.riichi();
+      this.shake = 8;
+    }
     this.last = res;
     this.lastFrame = this.frame;
     this.queued = null;
     this.stats.discards++;
     if (res.grade === 'best') this.stats.best++;
-    if (auto) this.stats.timeouts++;
+    if (auto && !riichiTsumogiri) this.stats.timeouts++;
     if (wasRiichi) {
       this.stats.riichiDiscards++;
       if (res.danger === 'risky') this.stats.risky++;
     }
     const quick = !auto && k <= P.quickBeats;
     if (quick && res.grade !== 'bad') this.stats.quick++;
-    const pts = discardPoints(res.grade, quick, this.combo);
+    // リーチ後のツモ切りは採点しない（コンボはそのまま）
+    const pts = riichiTsumogiri ? 0 : discardPoints(res.grade, quick, this.combo);
     this.practice += pts;
-    this.combo = keepsCombo(res.grade, auto) ? this.combo + 1 : 0;
+    if (!riichiTsumogiri) this.combo = keepsCombo(res.grade, auto) ? this.combo + 1 : 0;
     const slot = r.river.length - 1;
     const px = 520 + (slot % RIVER_COLS) * (RIVER_W + 1) + RIVER_W / 2;
     const py = 108 + Math.floor(slot / RIVER_COLS) * (RIVER_H + 4);
     if (pts > 0) this.popups.push({ x: px, y: py, text: `+${pts}`, color: GRADE_TEXT[res.grade][1], age: 0 });
-    if (auto) this.sfx.timeout(); else this.sfx.discard(tile, res.grade);
+    if (auto && !riichiTsumogiri) this.sfx.timeout(); else this.sfx.discard(tile, res.grade);
 
     if (!wasRiichi && r.riichi) {
       this.riichiFlash = 60;
@@ -238,7 +277,7 @@ export class Game {
     if (r.status === 'playing') {
       this.turnStart = this.frame;
       this.cursor = Math.min(this.cursor, this.tiles14.length - 1); // 前回の位置を引き継ぐ
-      this.handShanten = shanten(toCounts(r.hand));
+      this.handShanten = shanten(toCounts(typesOf(r.hand)));
     } else {
       this.finish(r.status);
     }
@@ -248,14 +287,14 @@ export class Game {
     const r = this.round;
     this.state = 'ending';
     this.endFrame = this.frame;
-    this.yaku = status === 'win' ? yakuOf(toCounts(r.tiles14())) : { names: [], mult: 1 };
-    this.roundScore = scoreRound({
-      status, practice: this.practice, yakuMult: this.yaku.mult, turnsLeft: r.turnsLeft(), tenpai: r.isTenpai(),
-    });
-    this.total = Math.max(0, this.total + this.roundScore);
-    if (this.total > this.best) {
-      this.best = this.total;
-      try { localStorage.setItem('kawabeat.best', String(this.best)); } catch { /* 無視 */ }
+    this.roundScore = pointsDelta({ status, result: r.result, tenpai: r.isTenpai(), myRiichi: r.myRiichi });
+    this.points += this.roundScore;
+    // 放銃は自分の選択ミスなので、その局の練習点も失う
+    if (status === 'dealtIn') this.practice = 0;
+    this.practiceTotal += this.practice;
+    if (this.points > this.best) {
+      this.best = this.points;
+      try { localStorage.setItem('kawabeat.bestPoints', String(this.best)); } catch { /* 無視 */ }
     }
     if (status === 'win') {
       this.sfx.win();
@@ -321,8 +360,11 @@ export class Game {
     text(g, `第${this.roundNo}局`, 20, 27, 18, '#e8f3ee', 'left', 700);
     text(g, `残りツモ ${r.turnsLeft()}`, 130, 27, 18, '#e8f3ee', 'left', 700);
     text(g, this.combo >= 2 ? `${this.combo} コンボ  ×${(1 + Math.min(P.comboMax, this.combo * P.comboStep)).toFixed(1)}` : '', 330, 27, 18, '#ffe27a', 'left', 800);
-    text(g, `局の練習点 ${this.practice}`, 590, 27, 16, '#cfe8dc', 'left', 600);
-    text(g, `合計 ${this.total}`, VIEW_W - 20, 27, 20, '#ffffff', 'right', 800);
+    text(g, `練習点 ${this.practice}`, 540, 27, 16, '#cfe8dc', 'left', 600);
+    // ドラ表示牌
+    text(g, 'ドラ表示', 650, 27, 13, '#cfe8dc', 'left', 600);
+    drawTile(g, r.doraIndicator, 712, 6, 22, 30, {});
+    text(g, `持ち点 ${this.points.toLocaleString()}`, VIEW_W - 20, 27, 20, '#ffffff', 'right', 800);
   }
 
   private drawRivers(g: CanvasRenderingContext2D): void {
@@ -340,8 +382,13 @@ export class Game {
       drawTile(g, t, x, y, RIVER_W, RIVER_H, {});
     });
 
-    panel(g, 496, 52, 440, 150, 'rgba(0,0,0,0.25)');
+    panel(g, 496, 52, 440, 150, r.myRiichi ? 'rgba(20,60,120,0.45)' : 'rgba(0,0,0,0.25)');
     text(g, '自分の河', 510, 74, 14, '#d9efe6', 'left', 700);
+    if (r.myRiichi) {
+      g.fillStyle = '#f4f4f4'; g.fillRect(596, 63, 70, 8);
+      g.fillStyle = '#d02424'; g.beginPath(); g.arc(631, 67, 3, 0, Math.PI * 2); g.fill();
+      text(g, 'リーチ中（自動でツモ切り）', 676, 76, 15, '#8fd3ff', 'left', 800);
+    }
     r.river.forEach((t, i) => {
       const x = 508 + (i % RIVER_COLS) * (RIVER_W + 1), y = 86 + Math.floor(i / RIVER_COLS) * (RIVER_H + 4);
       const newest = i === r.river.length - 1 && this.frame - this.lastFrame < 12;
@@ -372,9 +419,11 @@ export class Game {
     }
     text(g, '← 持ち時間（拍）', BAR_X, BAR_Y - 8, 11, '#a8c9bd', 'left', 500);
     if (playing) {
-      const msg = this.queued !== null
-        ? `▶ 次の拍で ${tileName(this.tiles14[this.queued])} を切る`
-        : N * fpb - this.sinceTurn <= fpb ? '切らないとツモ切り！' : '切る牌を選ぶ（次の拍で実行）';
+      const msg = this.round.myRiichi ? 'リーチ中：和了牌を引けばツモ和了'
+        : this.queued !== null
+          ? `▶ 次の拍で ${tileName(typeOf(this.tiles14[this.queued]))} を切る${this.riichiArmed ? '（リーチ）' : ''}`
+          : this.riichiArmed ? 'リーチする牌を選ぶ（聴牌を保てる牌だけ）'
+            : N * fpb - this.sinceTurn <= fpb ? '切らないとツモ切り！' : '切る牌を選ぶ（次の拍で実行）';
       text(g, msg, BAR_X + BAR_W, BAR_Y - 8, 13, this.queued !== null ? '#ffe27a' : '#d9efe6', 'right', 700);
     }
   }
@@ -382,7 +431,8 @@ export class Game {
   private drawFeedback(g: CanvasRenderingContext2D): void {
     const r = this.round;
     // シャンテン数
-    const sh = shanten(toCounts(r.hand));
+    // ツモ牌があるときは14枚で数える（最善の打牌をしたあとのシャンテン。リーチできるなら聴牌と出る）
+    const sh = shanten(toCounts(r.types14()));
     g.fillStyle = 'rgba(0,0,0,0.3)';
     roundRect(g, 24, 290, 190, 76, 12); g.fill();
     text(g, 'あと', 40, 322, 15, '#cfe8dc', 'left', 600);
@@ -396,7 +446,8 @@ export class Game {
       const [label, color] = GRADE_TEXT[l.grade];
       const age = this.frame - this.lastFrame;
       g.globalAlpha = age < 8 ? 0.6 + age / 20 : 1;
-      text(g, `${tileName(l.tile)}　${l.auto ? '時間切れ（ツモ切り）' : label}`, 240, 318, 24, l.auto ? '#ff8f8f' : color, 'left', 800);
+      const head = l.auto ? (r.myRiichi && !l.riichi ? 'リーチ中のツモ切り' : '時間切れ（ツモ切り）') : l.riichi ? `リーチ！ ${label}` : label;
+      text(g, `${tileName(typeOf(l.tile))}　${head}`, 240, 318, 24, l.auto && !r.myRiichi ? '#ff8f8f' : color, 'left', 800);
       g.globalAlpha = 1;
       let detail = `受け入れ ${l.ukeire}枚`;
       if (l.grade !== 'best' && l.grade !== 'safe') detail += `　最善は ${tileName(l.bestTile)}（${l.bestUkeire}枚）`;
@@ -423,10 +474,11 @@ export class Game {
         const a = Math.min(1, this.sinceTurn / 6);
         y -= (1 - a) * 30;
       }
-      drawTile(g, t, x, y, TILE_W, TILE_H, { hl: playing && i === this.queued, cursor: playing && i === this.cursor });
+      const dim = playing && this.riichiArmed && !r.riichiOptions().includes(i);
+      drawTile(g, t, x, y, TILE_W, TILE_H, { hl: playing && i === this.queued, cursor: playing && i === this.cursor, dim });
       // 安全牌のヒント（リーチ中）
       if (playing && r.riichi && P.safeHint) {
-        const d = r.dangerOf(t);
+        const d = r.dangerOf(typeOf(t));
         if (d === 'genbutsu') text(g, '○', x + TILE_W / 2, y - 6, 20, '#8fe29a', 'center', 900);
         else if (d === 'suji') text(g, '△', x + TILE_W / 2, y - 6, 18, '#ffe27a', 'center', 900);
       }
@@ -438,8 +490,16 @@ export class Game {
     if (r.drawn >= 0 && (this.state === 'play' || this.state === 'ending' || this.state === 'result')) {
       text(g, 'ツモ', DRAWN_X + TILE_W / 2, HAND_Y + TILE_H + 28, 12, '#9fc4b5', 'center', 600);
     }
+    // リーチボタン（聴牌を保てる打牌があるときだけ）
+    if (playing && r.riichiOptions().length > 0) {
+      const b = RIICHI_BTN;
+      g.fillStyle = this.riichiArmed ? '#ff6b6b' : 'rgba(255,107,107,0.25)';
+      roundRect(g, b.x, b.y, b.w, b.h, 12); g.fill();
+      g.strokeStyle = '#ff8f8f'; g.lineWidth = 2; roundRect(g, b.x, b.y, b.w, b.h, 12); g.stroke();
+      text(g, this.riichiArmed ? '取り消し' : 'リーチ', b.x + b.w / 2, b.y + 34, 22, this.riichiArmed ? '#2a0000' : '#ffd6d6', 'center', 900);
+    }
     if (playing) {
-      text(g, '←→で選ぶ　Space / タップで切る（次の拍で実行）　M：消音', VIEW_W / 2, 524, 13, '#8fb5a6', 'center', 500);
+      text(g, '←→で選ぶ　Space / タップで切る（次の拍で実行）　R：リーチ　M：消音', VIEW_W / 2, 524, 13, '#8fb5a6', 'center', 500);
     }
   }
 
@@ -472,34 +532,43 @@ export class Game {
     g.fillStyle = 'rgba(5,15,12,0.95)';
     roundRect(g, 120, 290, 720, 236, 16); g.fill();
     // 最後の手牌（和了形・放銃した手）
-    const fin = r.tiles14();
+    // 和了・流局は自分の手、放銃・相手ツモは相手の手（＋当たり牌）を見せる
+    const lost = r.status === 'dealtIn' || r.status === 'oppTsumo';
+    const fin = lost ? [...r.oppHand, r.status === 'dealtIn' ? r.river[r.river.length - 1] : -1].filter((x) => x >= 0) : r.tiles14();
     const fw = 30, x0 = VIEW_W / 2 - (fin.length * (fw + 2)) / 2;
     fin.forEach((t, i) => drawTile(g, t, x0 + i * (fw + 2) + (i === 13 ? 8 : 0), 298, fw, 42, { hl: r.status === 'win' }));
     const lines: string[] = [];
-    if (r.status === 'win') {
-      lines.push(`役：${this.yaku.names.length ? this.yaku.names.join('・') : 'なし'}（×${this.yaku.mult.toFixed(1)}）　早和了 +${r.turnsLeft() * P.speedBonus}`);
+    const res = r.result;
+    const yakuLine = (): string => (res!.yakuman.length ? res!.yakuman.join('・') : res!.yaku.map(([n, h]) => `${n}${h}`).join('　'));
+    const ura = r.myRiichi ? `　裏ドラ表示 ${tileName(typeOf(r.uraIndicator))}` : '';
+    if (r.status === 'win' && res) {
+      lines.push(`${yakuLine()}`);
+      lines.push(`${scoreText(res)}（計 ${res.total.toLocaleString()}）　ドラ表示 ${tileName(typeOf(r.doraIndicator))}${ura}`);
     } else if (r.status === 'draw') {
-      lines.push(`流局　${r.isTenpai() ? '聴牌 +' + P.tenpaiPoints : '不聴'}　生き残り +${P.survivePoints}`);
-    } else {
-      lines.push(`相手の待ち：${r.oppWaits.map(tileName).join(' ')}　（${r.status === 'dealtIn' ? tileName(r.river[r.river.length - 1]) + ' が当たり牌…' : 'ツモられた'}）`);
+      lines.push(`流局　${r.isTenpai() ? '聴牌（罰符なし）' : `ノーテン罰符 −${P.notenPenalty}`}${r.myRiichi ? `　リーチ棒 −${P.riichiCost}` : ''}`);
+      lines.push(`相手の待ち：${r.oppWaits.map(tileName).join(' ')}`);
+    } else if (res) {
+      const hit = r.status === 'dealtIn' ? `${tileName(typeOf(r.river[r.river.length - 1]))} が当たり牌…` : 'ツモられた';
+      lines.push(`相手の待ち：${r.oppWaits.map(tileName).join(' ')}（${hit}）　相手の役：${yakuLine()}`);
+      lines.push(`${scoreText(res)}　あなたの支払い ${r.status === 'dealtIn' ? res.ron : res.tsumoNonDealer}${r.myRiichi ? `＋リーチ棒 ${P.riichiCost}` : ''}`);
     }
-    lines.push(`牌効率の最善 ${this.stats.best}/${this.stats.discards}　即決 ${this.stats.quick}　時間切れ ${this.stats.timeouts}　リーチ後の危険牌 ${this.stats.risky}/${this.stats.riichiDiscards}`);
-    text(g, `局の得点 ${this.roundScore >= 0 ? '+' : ''}${this.roundScore}`, VIEW_W / 2, 378, 28, this.roundScore >= 0 ? '#ffe27a' : '#ff8f8f', 'center', 900);
-    lines.forEach((s, i) => text(g, s, VIEW_W / 2, 408 + i * 22, 14, '#d9efe6', 'center', 600));
-    text(g, `合計 ${this.total}　ベスト ${this.best}`, VIEW_W / 2, 470, 20, '#fff', 'center', 800);
+    lines.push(`練習点 +${this.practice}（牌効率の最善 ${this.stats.best}/${this.stats.discards}　即決 ${this.stats.quick}　時間切れ ${this.stats.timeouts}　リーチ後の危険牌 ${this.stats.risky}/${this.stats.riichiDiscards}）`);
+    text(g, `局の収支 ${this.roundScore >= 0 ? '+' : ''}${this.roundScore.toLocaleString()}`, VIEW_W / 2, 372, 26, this.roundScore >= 0 ? '#ffe27a' : '#ff8f8f', 'center', 900);
+    lines.forEach((s, i) => text(g, s, VIEW_W / 2, 398 + i * 20, 13, '#d9efe6', 'center', 600));
+    text(g, `持ち点 ${this.points.toLocaleString()}　最高 ${this.best.toLocaleString()}　練習点の合計 ${this.practiceTotal}`, VIEW_W / 2, 482, 17, '#fff', 'center', 800);
     const blink = Math.floor(this.frame / 30) % 2 === 0;
-    text(g, 'タップ / Space で次の局', VIEW_W / 2, 508, 18, blink ? '#ffe27a' : '#b9a45a', 'center', 800);
+    text(g, 'タップ / Space で次の局', VIEW_W / 2, 512, 17, blink ? '#ffe27a' : '#b9a45a', 'center', 800);
   }
 
   private drawTitle(g: CanvasRenderingContext2D): void {
     text(g, '河ビート', VIEW_W / 2, 130, 84, '#ffe27a', 'center', 900);
     text(g, 'リズムに乗って切る、気軽な一人麻雀', VIEW_W / 2, 176, 24, '#e8f3ee', 'center', 700);
-    const demo = [3, 4, 5, 12, 13, 14, 20, 21, 22, 7, 7];
+    const demo = [3, 4, 5, 12, 13, 14, 27, 27, 27, 33, 33].map((t, i) => t * 4 + (t % 9 === 4 && t < 27 && i === 4 ? 0 : 1));
     demo.forEach((t, i) => drawTile(g, t, 270 + i * 38, 204 + Math.sin((this.frame + i * 6) / 14) * 4, 34, 48, {}));
     const rows = [
-      '毎拍ごとに牌をツモって、いらない牌を1枚切る。早く手を作って和了しよう',
-      '牌を選ぶと、次の拍で切れる（持ち時間を過ぎるとツモ切り）。手が育つほど音も厚くなる',
-      '途中で相手がリーチ。当たり牌を切ると放銃！ 現物（○）は安全、筋（△）は目安',
+      '毎拍ごとに牌をツモって、いらない牌を1枚切る。役と点数は実際の麻雀（字牌・赤ドラあり）',
+      '牌を選ぶと次の拍で切れる。聴牌したら「リーチ」（R）。手が育つほど音も厚くなる',
+      '途中で相手がリーチ。当たり牌を切ると放銃！ 現物（○）は安全、筋・字牌の3枚見え（△）は目安',
     ];
     rows.forEach((s, i) => text(g, s, VIEW_W / 2, 296 + i * 26, 15, '#cfe8dc', 'center', 600));
     MODE_BTN.forEach((b, i) => {
@@ -545,15 +614,31 @@ function panel(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: 
   roundRect(g, x, y, w, h, 12); g.fill();
 }
 
-function drawTile(g: CanvasRenderingContext2D, t: number, x: number, y: number, w: number, h: number, o: { hl?: boolean; cursor?: boolean }): void {
+/** 牌を描く（id は 0〜135。種類は id÷4、赤5は赤字） */
+function drawTile(g: CanvasRenderingContext2D, id: number, x: number, y: number, w: number, h: number, o: { hl?: boolean; cursor?: boolean; dim?: boolean }): void {
+  const t = typeOf(id);
   const depth = Math.max(2, h * 0.07);
   g.fillStyle = '#b79b5a';
   roundRect(g, x, y + depth, w - 2, h - depth, 5); g.fill();
   g.fillStyle = o.hl ? '#fff3b8' : '#fbf6e6';
   roundRect(g, x, y, w - 2, h - depth, 5); g.fill();
   if (o.cursor) { g.strokeStyle = '#ffe27a'; g.lineWidth = 3; roundRect(g, x, y, w - 2, h - depth, 5); g.stroke(); }
-  const col = SUIT_COLOR[suitOf(t)];
-  const fh = h - depth;
-  text(g, String(numOf(t)), x + (w - 2) / 2, y + fh * 0.58, fh * 0.52, col, 'center', 900);
-  text(g, SUIT_KANJI[suitOf(t)], x + (w - 2) / 2, y + fh * 0.9, fh * 0.28, col, 'center', 800);
+  const fh = h - depth, cx = x + (w - 2) / 2;
+  if (t >= 27) {
+    const k = t - 27, col = HONOR_COLOR[k];
+    if (k === 4) {
+      // 白：枠だけ
+      g.strokeStyle = col; g.lineWidth = Math.max(1.5, w * 0.06);
+      g.strokeRect(x + w * 0.22, y + fh * 0.2, w * 0.52, fh * 0.6);
+    } else {
+      text(g, HONOR_KANJI[k], cx, y + fh * 0.68, fh * 0.5, col, 'center', 900);
+    }
+  } else {
+    const red = isRedId(id, P.redFives === 1);
+    const col = red ? RED_FIVE : SUIT_COLOR[suitOf(t)];
+    text(g, String(numOf(t)), cx, y + fh * 0.58, fh * 0.52, col, 'center', 900);
+    text(g, SUIT_KANJI[suitOf(t)], cx, y + fh * 0.9, fh * 0.28, col, 'center', 800);
+    if (red) { g.fillStyle = RED_FIVE; g.beginPath(); g.arc(x + w - 8, y + 6, Math.max(2, w * 0.05), 0, Math.PI * 2); g.fill(); }
+  }
+  if (o.dim) { g.fillStyle = 'rgba(0,0,0,0.45)'; roundRect(g, x, y, w - 2, h - depth, 5); g.fill(); }
 }
