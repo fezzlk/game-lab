@@ -1,21 +1,6 @@
 import { P } from './params';
-import { isTerminal, suitOf } from './tiles';
-import { shantenChiitoi } from './shanten';
 import type { Grade } from './round';
-
-export interface Yaku { names: string[]; mult: number }
-
-/** 和了形（14枚の枚数表）の簡易役。役なしでも和了は和了（気軽に遊ぶため） */
-export function yakuOf(counts: readonly number[]): Yaku {
-  const names: string[] = [];
-  let mult = 1;
-  const used: number[] = [];
-  counts.forEach((n, t) => { if (n > 0) used.push(t); });
-  if (shantenChiitoi(counts) === -1) { names.push('七対子'); mult += P.chiitoiBonus; }
-  if (used.every((t) => !isTerminal(t))) { names.push('断幺九'); mult += P.tanyaoBonus; }
-  if (used.every((t) => suitOf(t) === suitOf(used[0]))) { names.push('清一色'); mult += P.chinitsuBonus; }
-  return { names, mult };
-}
+import type { ScoreResult } from './yaku';
 
 /** 1回の打牌で貯まる練習点。コンボで倍率がつく（切れた打牌では 0 点でコンボも切れる） */
 export function discardPoints(grade: Grade, quick: boolean, combo: number): number {
@@ -30,20 +15,28 @@ export const keepsCombo = (grade: Grade, auto: boolean): boolean => !auto && (gr
 
 export interface RoundSummary {
   status: 'win' | 'dealtIn' | 'oppTsumo' | 'draw';
-  /** 打牌ごとの練習点の合計 */
-  practice: number;
-  yakuMult: number;
-  /** 和了したときの残りツモ */
-  turnsLeft: number;
+  /** 和了・放銃・相手ツモの点数（相手の手のときは相手の点数） */
+  result: ScoreResult | null;
+  /** 流局のとき自分が聴牌か */
   tenpai: boolean;
+  /** 自分がリーチしたか（リーチ棒 1000 点を出している） */
+  myRiichi: boolean;
 }
 
-/** 局の得点。放銃だけが練習点も失う（自分の選択ミスなので。相手のツモは運なので練習点を残す） */
-export function scoreRound(s: RoundSummary): number {
+/**
+ * 局の点棒の収支（実際の点数）。自分は子。
+ * - 和了：受け取る合計（リーチ棒は戻るので差し引きなし）
+ * - 放銃：相手のロンの点数を払う
+ * - 相手のツモ：子の支払い分を払う
+ * - 流局：ノーテンなら罰符（相手はいつも聴牌）
+ * リーチ棒は和了しなかった局では失う
+ */
+export function pointsDelta(s: RoundSummary): number {
+  const stick = s.myRiichi ? P.riichiCost : 0;
   switch (s.status) {
-    case 'win': return Math.round(P.winBase * s.yakuMult) + s.turnsLeft * P.speedBonus + s.practice;
-    case 'draw': return P.survivePoints + (s.tenpai ? P.tenpaiPoints : 0) + s.practice;
-    case 'oppTsumo': return s.practice - P.oppTsumoPenalty; // 運の局なので、積んだ練習点は残す
-    case 'dealtIn': return -P.dealInPenalty;
+    case 'win': return s.result?.total ?? 0;
+    case 'dealtIn': return -(s.result?.ron ?? 0) - stick;
+    case 'oppTsumo': return -(s.result?.tsumoNonDealer ?? 0) - stick;
+    case 'draw': return (s.tenpai ? 0 : -P.notenPenalty) - stick;
   }
 }

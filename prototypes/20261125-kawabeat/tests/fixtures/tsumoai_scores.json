@@ -1,0 +1,1973 @@
+[
+ {
+  "name": "平和ツモ断幺九",
+  "tiles": [
+   "2m",
+   "3m",
+   "4m",
+   "5p",
+   "6p",
+   "7p",
+   "3s",
+   "4s",
+   "5s",
+   "6s",
+   "7s",
+   "8s",
+   "2p",
+   "2p"
+  ],
+  "win": "8s",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [
+   "1m"
+  ],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 4,
+   "fu": 20,
+   "label": "通常",
+   "yaku": [
+    [
+     "ドラ",
+     1
+    ],
+    [
+     "平和",
+     1
+    ],
+    [
+     "断么九",
+     1
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 1,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 2600,
+   "tsumoNonDealer": 1300,
+   "total": 5200
+  }
+ },
+ {
+  "name": "平和ロン立直",
+  "tiles": [
+   "2m",
+   "3m",
+   "4m",
+   "5p",
+   "6p",
+   "7p",
+   "3s",
+   "4s",
+   "5s",
+   "6s",
+   "7s",
+   "8s",
+   "2p",
+   "2p"
+  ],
+  "win": "8s",
+  "winType": "ron",
+  "seat": "W",
+  "riichi": true,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 3,
+   "fu": 30,
+   "label": "通常",
+   "yaku": [
+    [
+     "平和",
+     1
+    ],
+    [
+     "断么九",
+     1
+    ],
+    [
+     "立直",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 3900,
+   "tsumoDealer": 0,
+   "tsumoNonDealer": 0,
+   "total": 3900
+  }
+ },
+ {
+  "name": "役牌中ツモ辺張",
+  "tiles": [
+   "1m",
+   "2m",
+   "3m",
+   "4p",
+   "5p",
+   "6p",
+   "7s",
+   "8s",
+   "9s",
+   "C",
+   "C",
+   "C",
+   "5s",
+   "5s"
+  ],
+  "win": "3m",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 2,
+   "fu": 40,
+   "label": "通常",
+   "yaku": [
+    [
+     "役牌 中",
+     1
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 1300,
+   "tsumoNonDealer": 700,
+   "total": 2700
+  }
+ },
+ {
+  "name": "七対子ツモ",
+  "tiles": [
+   "1m",
+   "1m",
+   "3m",
+   "3m",
+   "5p",
+   "5p",
+   "7p",
+   "7p",
+   "9s",
+   "9s",
+   "E",
+   "E",
+   "P",
+   "P"
+  ],
+  "win": "P",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 3,
+   "fu": 25,
+   "label": "通常",
+   "yaku": [
+    [
+     "七対子",
+     2
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 1600,
+   "tsumoNonDealer": 800,
+   "total": 3200
+  }
+ },
+ {
+  "name": "七対子ドラ赤",
+  "tiles": [
+   "2m",
+   "2m",
+   "5m",
+   "5m",
+   "4p",
+   "4p",
+   "5p",
+   "5p",
+   "6s",
+   "6s",
+   "8s",
+   "8s",
+   "N",
+   "N"
+  ],
+  "win": "N",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [
+   "4p"
+  ],
+  "ura": [],
+  "aka": 1,
+  "expect": {
+   "han": 6,
+   "fu": 25,
+   "label": "跳満",
+   "yaku": [
+    [
+     "ドラ",
+     2
+    ],
+    [
+     "七対子",
+     2
+    ],
+    [
+     "赤ドラ",
+     1
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 2,
+   "akaDora": 1,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 6000,
+   "tsumoNonDealer": 3000,
+   "total": 12000
+  }
+ },
+ {
+  "name": "国士無双",
+  "tiles": [
+   "1m",
+   "1m",
+   "9m",
+   "1p",
+   "9p",
+   "1s",
+   "9s",
+   "E",
+   "S",
+   "W",
+   "N",
+   "P",
+   "F",
+   "C"
+  ],
+  "win": "C",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 13,
+   "fu": 0,
+   "label": "役満",
+   "yaku": [],
+   "yakuman": [
+    "国士無双"
+   ],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 16000,
+   "tsumoNonDealer": 8000,
+   "total": 32000
+  }
+ },
+ {
+  "name": "国士無双十三面",
+  "tiles": [
+   "1m",
+   "9m",
+   "1p",
+   "9p",
+   "1s",
+   "9s",
+   "E",
+   "S",
+   "W",
+   "N",
+   "P",
+   "F",
+   "C",
+   "C"
+  ],
+  "win": "C",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 26,
+   "fu": 0,
+   "label": "ダブル役満",
+   "yaku": [],
+   "yakuman": [
+    "国士無双十三面待ち"
+   ],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 32000,
+   "tsumoNonDealer": 16000,
+   "total": 64000
+  }
+ },
+ {
+  "name": "清一色一気通貫",
+  "tiles": [
+   "1m",
+   "2m",
+   "3m",
+   "4m",
+   "5m",
+   "6m",
+   "7m",
+   "8m",
+   "9m",
+   "5m",
+   "5m",
+   "5m",
+   "2m",
+   "2m"
+  ],
+  "win": "2m",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 9,
+   "fu": 30,
+   "label": "倍満",
+   "yaku": [
+    [
+     "一気通貫",
+     2
+    ],
+    [
+     "清一色",
+     6
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 8000,
+   "tsumoNonDealer": 4000,
+   "total": 16000
+  }
+ },
+ {
+  "name": "純正九蓮宝燈",
+  "tiles": [
+   "1m",
+   "1m",
+   "1m",
+   "2m",
+   "3m",
+   "4m",
+   "5m",
+   "5m",
+   "6m",
+   "7m",
+   "8m",
+   "9m",
+   "9m",
+   "9m"
+  ],
+  "win": "5m",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 26,
+   "fu": 0,
+   "label": "ダブル役満",
+   "yaku": [],
+   "yakuman": [
+    "純正九蓮宝燈"
+   ],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 32000,
+   "tsumoNonDealer": 16000,
+   "total": 64000
+  }
+ },
+ {
+  "name": "九蓮宝燈",
+  "tiles": [
+   "1m",
+   "1m",
+   "1m",
+   "2m",
+   "2m",
+   "3m",
+   "4m",
+   "5m",
+   "6m",
+   "7m",
+   "8m",
+   "9m",
+   "9m",
+   "9m"
+  ],
+  "win": "4m",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 13,
+   "fu": 0,
+   "label": "役満",
+   "yaku": [],
+   "yakuman": [
+    "九蓮宝燈"
+   ],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 16000,
+   "tsumoNonDealer": 8000,
+   "total": 32000
+  }
+ },
+ {
+  "name": "四暗刻",
+  "tiles": [
+   "1m",
+   "1m",
+   "1m",
+   "3p",
+   "3p",
+   "3p",
+   "5s",
+   "5s",
+   "5s",
+   "9s",
+   "9s",
+   "E",
+   "E",
+   "E"
+  ],
+  "win": "E",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 13,
+   "fu": 0,
+   "label": "役満",
+   "yaku": [],
+   "yakuman": [
+    "四暗刻"
+   ],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 16000,
+   "tsumoNonDealer": 8000,
+   "total": 32000
+  }
+ },
+ {
+  "name": "四暗刻単騎",
+  "tiles": [
+   "1m",
+   "1m",
+   "1m",
+   "3p",
+   "3p",
+   "3p",
+   "5s",
+   "5s",
+   "5s",
+   "E",
+   "E",
+   "E",
+   "9s",
+   "9s"
+  ],
+  "win": "9s",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 26,
+   "fu": 0,
+   "label": "ダブル役満",
+   "yaku": [],
+   "yakuman": [
+    "四暗刻単騎"
+   ],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 32000,
+   "tsumoNonDealer": 16000,
+   "total": 64000
+  }
+ },
+ {
+  "name": "大三元",
+  "tiles": [
+   "P",
+   "P",
+   "P",
+   "F",
+   "F",
+   "F",
+   "C",
+   "C",
+   "C",
+   "1m",
+   "2m",
+   "3m",
+   "5p",
+   "5p"
+  ],
+  "win": "5p",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 13,
+   "fu": 0,
+   "label": "役満",
+   "yaku": [],
+   "yakuman": [
+    "大三元"
+   ],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 16000,
+   "tsumoNonDealer": 8000,
+   "total": 32000
+  }
+ },
+ {
+  "name": "小三元",
+  "tiles": [
+   "P",
+   "P",
+   "P",
+   "F",
+   "F",
+   "F",
+   "C",
+   "C",
+   "1m",
+   "2m",
+   "3m",
+   "4p",
+   "5p",
+   "6p"
+  ],
+  "win": "3m",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 5,
+   "fu": 50,
+   "label": "満貫",
+   "yaku": [
+    [
+     "小三元",
+     2
+    ],
+    [
+     "役牌 發",
+     1
+    ],
+    [
+     "役牌 白",
+     1
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 4000,
+   "tsumoNonDealer": 2000,
+   "total": 8000
+  }
+ },
+ {
+  "name": "字一色七対子",
+  "tiles": [
+   "E",
+   "E",
+   "S",
+   "S",
+   "W",
+   "W",
+   "N",
+   "N",
+   "P",
+   "P",
+   "F",
+   "F",
+   "C",
+   "C"
+  ],
+  "win": "C",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 13,
+   "fu": 0,
+   "label": "役満",
+   "yaku": [],
+   "yakuman": [
+    "字一色"
+   ],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 16000,
+   "tsumoNonDealer": 8000,
+   "total": 32000
+  }
+ },
+ {
+  "name": "緑一色",
+  "tiles": [
+   "2s",
+   "3s",
+   "4s",
+   "2s",
+   "3s",
+   "4s",
+   "6s",
+   "6s",
+   "6s",
+   "8s",
+   "8s",
+   "8s",
+   "F",
+   "F"
+  ],
+  "win": "F",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 13,
+   "fu": 0,
+   "label": "役満",
+   "yaku": [],
+   "yakuman": [
+    "緑一色"
+   ],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 16000,
+   "tsumoNonDealer": 8000,
+   "total": 32000
+  }
+ },
+ {
+  "name": "清老頭ロン",
+  "tiles": [
+   "1m",
+   "1m",
+   "1m",
+   "9m",
+   "9m",
+   "9m",
+   "1p",
+   "1p",
+   "1p",
+   "9p",
+   "9p",
+   "9p",
+   "1s",
+   "1s"
+  ],
+  "win": "9p",
+  "winType": "ron",
+  "seat": "W",
+  "riichi": true,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 13,
+   "fu": 0,
+   "label": "役満",
+   "yaku": [],
+   "yakuman": [
+    "清老頭"
+   ],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 32000,
+   "tsumoDealer": 0,
+   "tsumoNonDealer": 0,
+   "total": 32000
+  }
+ },
+ {
+  "name": "小四喜",
+  "tiles": [
+   "E",
+   "E",
+   "E",
+   "S",
+   "S",
+   "S",
+   "W",
+   "W",
+   "W",
+   "N",
+   "N",
+   "1m",
+   "2m",
+   "3m"
+  ],
+  "win": "3m",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 13,
+   "fu": 0,
+   "label": "役満",
+   "yaku": [],
+   "yakuman": [
+    "小四喜"
+   ],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 16000,
+   "tsumoNonDealer": 8000,
+   "total": 32000
+  }
+ },
+ {
+  "name": "大四喜ロン",
+  "tiles": [
+   "E",
+   "E",
+   "E",
+   "S",
+   "S",
+   "S",
+   "W",
+   "W",
+   "W",
+   "N",
+   "N",
+   "N",
+   "5m",
+   "5m"
+  ],
+  "win": "N",
+  "winType": "ron",
+  "seat": "W",
+  "riichi": true,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 26,
+   "fu": 0,
+   "label": "ダブル役満",
+   "yaku": [],
+   "yakuman": [
+    "大四喜"
+   ],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 64000,
+   "tsumoDealer": 0,
+   "tsumoNonDealer": 0,
+   "total": 64000
+  }
+ },
+ {
+  "name": "一気通貫ツモ",
+  "tiles": [
+   "1p",
+   "2p",
+   "3p",
+   "4p",
+   "5p",
+   "6p",
+   "7p",
+   "8p",
+   "9p",
+   "3s",
+   "4s",
+   "5s",
+   "7m",
+   "7m"
+  ],
+  "win": "4p",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 4,
+   "fu": 20,
+   "label": "通常",
+   "yaku": [
+    [
+     "一気通貫",
+     2
+    ],
+    [
+     "平和",
+     1
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 2600,
+   "tsumoNonDealer": 1300,
+   "total": 5200
+  }
+ },
+ {
+  "name": "三色同順立直ツモ",
+  "tiles": [
+   "2m",
+   "3m",
+   "4m",
+   "2p",
+   "3p",
+   "4p",
+   "2s",
+   "3s",
+   "4s",
+   "6s",
+   "7s",
+   "8s",
+   "5m",
+   "5m"
+  ],
+  "win": "2s",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": true,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 6,
+   "fu": 20,
+   "label": "跳満",
+   "yaku": [
+    [
+     "三色同順",
+     2
+    ],
+    [
+     "平和",
+     1
+    ],
+    [
+     "断么九",
+     1
+    ],
+    [
+     "立直",
+     1
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 6000,
+   "tsumoNonDealer": 3000,
+   "total": 12000
+  }
+ },
+ {
+  "name": "一盃口ツモ",
+  "tiles": [
+   "2m",
+   "2m",
+   "3m",
+   "3m",
+   "4m",
+   "4m",
+   "5p",
+   "6p",
+   "7p",
+   "7s",
+   "8s",
+   "9s",
+   "5s",
+   "5s"
+  ],
+  "win": "2m",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 3,
+   "fu": 20,
+   "label": "通常",
+   "yaku": [
+    [
+     "一盃口",
+     1
+    ],
+    [
+     "平和",
+     1
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 1300,
+   "tsumoNonDealer": 700,
+   "total": 2700
+  }
+ },
+ {
+  "name": "二盃口ツモ",
+  "tiles": [
+   "2m",
+   "2m",
+   "3m",
+   "3m",
+   "4m",
+   "4m",
+   "5p",
+   "5p",
+   "6p",
+   "6p",
+   "7p",
+   "7p",
+   "9s",
+   "9s"
+  ],
+  "win": "9s",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 4,
+   "fu": 30,
+   "label": "通常",
+   "yaku": [
+    [
+     "二盃口",
+     3
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 3900,
+   "tsumoNonDealer": 2000,
+   "total": 7900
+  }
+ },
+ {
+  "name": "対々和三暗刻ロン",
+  "tiles": [
+   "1m",
+   "1m",
+   "1m",
+   "4p",
+   "4p",
+   "4p",
+   "7s",
+   "7s",
+   "7s",
+   "9m",
+   "9m",
+   "5s",
+   "5s",
+   "5s"
+  ],
+  "win": "5s",
+  "winType": "ron",
+  "seat": "W",
+  "riichi": true,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 5,
+   "fu": 50,
+   "label": "満貫",
+   "yaku": [
+    [
+     "三暗刻",
+     2
+    ],
+    [
+     "対々和",
+     2
+    ],
+    [
+     "立直",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 8000,
+   "tsumoDealer": 0,
+   "tsumoNonDealer": 0,
+   "total": 8000
+  }
+ },
+ {
+  "name": "三色同刻三暗刻ツモ",
+  "tiles": [
+   "2m",
+   "2m",
+   "2m",
+   "4m",
+   "5m",
+   "6m",
+   "2p",
+   "2p",
+   "2p",
+   "2s",
+   "2s",
+   "2s",
+   "8p",
+   "8p"
+  ],
+  "win": "6m",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 6,
+   "fu": 40,
+   "label": "跳満",
+   "yaku": [
+    [
+     "三暗刻",
+     2
+    ],
+    [
+     "三色同刻",
+     2
+    ],
+    [
+     "断么九",
+     1
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 6000,
+   "tsumoNonDealer": 3000,
+   "total": 12000
+  }
+ },
+ {
+  "name": "混全帯么九場風",
+  "tiles": [
+   "1m",
+   "2m",
+   "3m",
+   "7p",
+   "8p",
+   "9p",
+   "1s",
+   "1s",
+   "1s",
+   "E",
+   "E",
+   "E",
+   "9m",
+   "9m"
+  ],
+  "win": "7p",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 4,
+   "fu": 40,
+   "label": "満貫",
+   "yaku": [
+    [
+     "場風 東",
+     1
+    ],
+    [
+     "混全帯么九",
+     2
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 4000,
+   "tsumoNonDealer": 2000,
+   "total": 8000
+  }
+ },
+ {
+  "name": "純全帯么九",
+  "tiles": [
+   "1m",
+   "2m",
+   "3m",
+   "7m",
+   "8m",
+   "9m",
+   "1p",
+   "2p",
+   "3p",
+   "9s",
+   "9s",
+   "9s",
+   "1s",
+   "1s"
+  ],
+  "win": "3p",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 4,
+   "fu": 40,
+   "label": "満貫",
+   "yaku": [
+    [
+     "純全帯么九",
+     3
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 4000,
+   "tsumoNonDealer": 2000,
+   "total": 8000
+  }
+ },
+ {
+  "name": "混一色自風",
+  "tiles": [
+   "2m",
+   "3m",
+   "4m",
+   "5m",
+   "6m",
+   "7m",
+   "8m",
+   "8m",
+   "8m",
+   "1m",
+   "1m",
+   "S",
+   "S",
+   "S"
+  ],
+  "win": "7m",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 5,
+   "fu": 40,
+   "label": "満貫",
+   "yaku": [
+    [
+     "混一色",
+     3
+    ],
+    [
+     "自風 南",
+     1
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 4000,
+   "tsumoNonDealer": 2000,
+   "total": 8000
+  }
+ },
+ {
+  "name": "混老頭七対子",
+  "tiles": [
+   "1m",
+   "1m",
+   "9m",
+   "9m",
+   "1p",
+   "1p",
+   "9p",
+   "9p",
+   "1s",
+   "1s",
+   "E",
+   "E",
+   "N",
+   "N"
+  ],
+  "win": "N",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 5,
+   "fu": 25,
+   "label": "満貫",
+   "yaku": [
+    [
+     "七対子",
+     2
+    ],
+    [
+     "混老頭",
+     2
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 4000,
+   "tsumoNonDealer": 2000,
+   "total": 8000
+  }
+ },
+ {
+  "name": "跳満立直平和ドラ赤",
+  "tiles": [
+   "2m",
+   "3m",
+   "4m",
+   "5p",
+   "6p",
+   "7p",
+   "3s",
+   "4s",
+   "5s",
+   "6s",
+   "7s",
+   "8s",
+   "2p",
+   "2p"
+  ],
+  "win": "8s",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": true,
+  "ippatsu": false,
+  "dora": [
+   "1m",
+   "6p"
+  ],
+  "ura": [],
+  "aka": 1,
+  "expect": {
+   "han": 7,
+   "fu": 20,
+   "label": "跳満",
+   "yaku": [
+    [
+     "ドラ",
+     2
+    ],
+    [
+     "平和",
+     1
+    ],
+    [
+     "断么九",
+     1
+    ],
+    [
+     "立直",
+     1
+    ],
+    [
+     "赤ドラ",
+     1
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 2,
+   "akaDora": 1,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 6000,
+   "tsumoNonDealer": 3000,
+   "total": 12000
+  }
+ },
+ {
+  "name": "立直一発裏ドラ",
+  "tiles": [
+   "2m",
+   "3m",
+   "4m",
+   "5p",
+   "6p",
+   "7p",
+   "3s",
+   "4s",
+   "5s",
+   "6s",
+   "7s",
+   "8s",
+   "2p",
+   "2p"
+  ],
+  "win": "8s",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": true,
+  "ippatsu": true,
+  "dora": [],
+  "ura": [
+   "1p"
+  ],
+  "aka": 0,
+  "expect": {
+   "han": 7,
+   "fu": 20,
+   "label": "跳満",
+   "yaku": [
+    [
+     "一発",
+     1
+    ],
+    [
+     "平和",
+     1
+    ],
+    [
+     "断么九",
+     1
+    ],
+    [
+     "立直",
+     1
+    ],
+    [
+     "裏ドラ",
+     2
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 2,
+   "ron": 0,
+   "tsumoDealer": 6000,
+   "tsumoNonDealer": 3000,
+   "total": 12000
+  }
+ },
+ {
+  "name": "数え役満",
+  "tiles": [
+   "1m",
+   "2m",
+   "3m",
+   "4m",
+   "5m",
+   "6m",
+   "7m",
+   "8m",
+   "9m",
+   "5m",
+   "5m",
+   "5m",
+   "2m",
+   "2m"
+  ],
+  "win": "2m",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": true,
+  "ippatsu": true,
+  "dora": [
+   "4m"
+  ],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 15,
+   "fu": 30,
+   "label": "数え役満",
+   "yaku": [
+    [
+     "ドラ",
+     4
+    ],
+    [
+     "一気通貫",
+     2
+    ],
+    [
+     "一発",
+     1
+    ],
+    [
+     "清一色",
+     6
+    ],
+    [
+     "立直",
+     1
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 4,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 16000,
+   "tsumoNonDealer": 8000,
+   "total": 32000
+  }
+ },
+ {
+  "name": "嵌張ロン40符",
+  "tiles": [
+   "1m",
+   "1m",
+   "1m",
+   "4p",
+   "5p",
+   "6p",
+   "7s",
+   "8s",
+   "9s",
+   "2s",
+   "2s",
+   "4p",
+   "5p",
+   "6p"
+  ],
+  "win": "5p",
+  "winType": "ron",
+  "seat": "W",
+  "riichi": true,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 2,
+   "fu": 40,
+   "label": "通常",
+   "yaku": [
+    [
+     "一盃口",
+     1
+    ],
+    [
+     "立直",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 2600,
+   "tsumoDealer": 0,
+   "tsumoNonDealer": 0,
+   "total": 2600
+  }
+ },
+ {
+  "name": "役牌雀頭と么九暗刻ツモ40符",
+  "tiles": [
+   "2m",
+   "3m",
+   "4m",
+   "6p",
+   "7p",
+   "8p",
+   "9s",
+   "9s",
+   "9s",
+   "P",
+   "P",
+   "1s",
+   "2s",
+   "3s"
+  ],
+  "win": "2s",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": true,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 2,
+   "fu": 40,
+   "label": "通常",
+   "yaku": [
+    [
+     "立直",
+     1
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 1300,
+   "tsumoNonDealer": 700,
+   "total": 2700
+  }
+ },
+ {
+  "name": "相手立直ツモ",
+  "tiles": [
+   "3m",
+   "4m",
+   "5m",
+   "6p",
+   "7p",
+   "8p",
+   "2s",
+   "3s",
+   "4s",
+   "9s",
+   "9s",
+   "5p",
+   "6p",
+   "7p"
+  ],
+  "win": "7p",
+  "winType": "tsumo",
+  "seat": "W",
+  "riichi": true,
+  "ippatsu": false,
+  "dora": [
+   "9s"
+  ],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 3,
+   "fu": 20,
+   "label": "通常",
+   "yaku": [
+    [
+     "平和",
+     1
+    ],
+    [
+     "立直",
+     1
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 1300,
+   "tsumoNonDealer": 700,
+   "total": 2700
+  }
+ },
+ {
+  "name": "相手立直中ロン",
+  "tiles": [
+   "C",
+   "C",
+   "C",
+   "2m",
+   "3m",
+   "4m",
+   "6p",
+   "7p",
+   "8p",
+   "3s",
+   "4s",
+   "5s",
+   "1m",
+   "1m"
+  ],
+  "win": "1m",
+  "winType": "ron",
+  "seat": "W",
+  "riichi": true,
+  "ippatsu": false,
+  "dora": [
+   "2m"
+  ],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 3,
+   "fu": 40,
+   "label": "通常",
+   "yaku": [
+    [
+     "ドラ",
+     1
+    ],
+    [
+     "役牌 中",
+     1
+    ],
+    [
+     "立直",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 1,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 5200,
+   "tsumoDealer": 0,
+   "tsumoNonDealer": 0,
+   "total": 5200
+  }
+ },
+ {
+  "name": "双碰ツモ白",
+  "tiles": [
+   "P",
+   "P",
+   "P",
+   "3m",
+   "4m",
+   "5m",
+   "6p",
+   "7p",
+   "8p",
+   "1s",
+   "2s",
+   "3s",
+   "9s",
+   "9s"
+  ],
+  "win": "P",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": false,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 0,
+  "expect": {
+   "han": 2,
+   "fu": 30,
+   "label": "通常",
+   "yaku": [
+    [
+     "役牌 白",
+     1
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 0,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 1000,
+   "tsumoNonDealer": 500,
+   "total": 2000
+  }
+ },
+ {
+  "name": "単騎ツモ",
+  "tiles": [
+   "2m",
+   "3m",
+   "4m",
+   "4p",
+   "5p",
+   "6p",
+   "6s",
+   "7s",
+   "8s",
+   "3s",
+   "4s",
+   "5s",
+   "5m",
+   "5m"
+  ],
+  "win": "5m",
+  "winType": "tsumo",
+  "seat": "S",
+  "riichi": true,
+  "ippatsu": false,
+  "dora": [],
+  "ura": [],
+  "aka": 1,
+  "expect": {
+   "han": 4,
+   "fu": 30,
+   "label": "通常",
+   "yaku": [
+    [
+     "断么九",
+     1
+    ],
+    [
+     "立直",
+     1
+    ],
+    [
+     "赤ドラ",
+     1
+    ],
+    [
+     "門前清自摸和",
+     1
+    ]
+   ],
+   "yakuman": [],
+   "dora": 0,
+   "akaDora": 1,
+   "uraDora": 0,
+   "ron": 0,
+   "tsumoDealer": 3900,
+   "tsumoNonDealer": 2000,
+   "total": 7900
+  }
+ }
+]
