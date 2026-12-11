@@ -6,7 +6,7 @@
 
 ## 流れ
 1. クラウドの定期実行が、毎日1回 [`lab/routine.md`](lab/routine.md) を読んで動く
-2. 毎回、[`ideas/elements.md`](ideas/elements.md) から分類の違う2つの要素を選び、ゲーム案を3つ Slack の `#p-game-lab` に投稿する
+2. 毎回、[`ideas/elements.md`](ideas/elements.md) の要素と [`ideas/preferences.md`](ideas/preferences.md)（オーナーの好み）をもとに、ゲーム案を最大3つ Slack の `#p-game-lab` に投稿する
 3. スレッドに返信して決める
    - `採用 A` … その案を試作する
    - `どれもなし` … 見送る
