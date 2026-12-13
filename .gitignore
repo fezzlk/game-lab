@@ -3,3 +3,4 @@ dist/
 .DS_Store
 # sakurai-skill は LICENSE が無いため再配布しない（scripts/setup-skill.sh で取得）
 .claude/skills/
+ideas/proposals/*/out/
